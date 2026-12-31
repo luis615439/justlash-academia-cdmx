@@ -63,6 +63,34 @@ export function LashQualifierDrawer({
     )}`;
   }
 
+const GENERIC_FALLBACK_VALUES = new Set([
+  "Aspirante web",
+  "Información de cursos Just Lash CDMX",
+  "Por confirmar con asesora",
+  "Por confirmar en WhatsApp",
+  "Próximas fechas disponibles",
+]);
+
+function mergeFallbackWithUserTurns(
+  card: QualifierHandoffCard,
+  conversation: ChatMessage[]
+): QualifierHandoffCard {
+  const userTurns = conversation
+    .filter((m) => m.role === "user")
+    .map((m) => m.content.trim())
+    .filter(Boolean);
+
+  const pickReal = (value: string, turnText?: string) =>
+    GENERIC_FALLBACK_VALUES.has(value) && turnText ? turnText : value;
+
+  return {
+    nombre: pickReal(card.nombre, userTurns[0]),
+    experiencia_previa: pickReal(card.experiencia_previa, userTurns[1]),
+    disponibilidad: pickReal(card.disponibilidad, userTurns[2]),
+    canal_siguiente_paso: card.canal_siguiente_paso,
+  };
+}
+
   async function handleSend(e: FormEvent) {
     e.preventDefault();
     const trimmed = input.trim();
@@ -98,7 +126,7 @@ export function LashQualifierDrawer({
       ]);
 
       if (data.handoff) {
-        setHandoff(data.handoff);
+        setHandoff(mergeFallbackWithUserTurns(data.handoff, nextMessages));
       }
     } catch {
       setMessages((prev) => [
@@ -109,6 +137,19 @@ export function LashQualifierDrawer({
             "Hubo una interrupción breve. Puedes escribirnos directamente por WhatsApp para recibir el temario PDF y las próximas fechas.",
         },
       ]);
+      const userTurns = nextMessages
+        .filter((m) => m.role === "user")
+        .map((m) => m.content.trim())
+        .filter(Boolean);
+      if (userTurns.length >= 3) {
+        setHandoff({
+          nombre: userTurns[0],
+          experiencia_previa: userTurns[1],
+          disponibilidad: userTurns[2],
+          canal_siguiente_paso:
+            "WhatsApp — Enviar temario PDF, desglose del kit y fechas abiertas",
+        });
+      }
     } finally {
       setIsSending(false);
     }

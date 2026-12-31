@@ -79,24 +79,32 @@ export async function POST(request: Request) {
       parts: [{ text: m.content.trim().slice(0, 600) }],
     }));
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-      {
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+    const geminiPayload = JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      contents,
+      generationConfig: {
+        temperature: 0.2,
+        maxOutputTokens: 280,
+        responseMimeType: "application/json",
+      },
+    });
+
+    const requestGemini = () =>
+      fetch(geminiUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-          contents,
-          generationConfig: {
-            temperature: 0.2,
-            maxOutputTokens: 280,
-            responseMimeType: "application/json",
-          },
-        }),
-      }
-    );
+        body: geminiPayload,
+      });
+
+    let response = await requestGemini();
+    if (response.status === 429 || response.status === 503) {
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      response = await requestGemini();
+    }
 
     if (!response.ok) {
+      console.error("Gemini error:", response.status, await response.text());
       return NextResponse.json(
         {
           reply:
@@ -127,7 +135,8 @@ export async function POST(request: Request) {
         reply?: unknown;
         handoff?: unknown;
       };
-    } catch {
+    } catch (parseError) {
+      console.error("Qualifier JSON parse error:", parseError, rawText);
       parsed = {
         reply: cleanedJson || undefined,
         handoff: null,
