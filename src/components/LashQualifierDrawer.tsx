@@ -18,7 +18,6 @@ interface LashQualifierDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   whatsappBusinessNumber: string;
-  leadsEndpoint: string;
   qualifierEndpoint: string;
 }
 
@@ -32,21 +31,23 @@ export function LashQualifierDrawer({
   isOpen,
   onClose,
   whatsappBusinessNumber,
-  leadsEndpoint,
   qualifierEndpoint,
 }: LashQualifierDrawerProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [handoff, setHandoff] = useState<QualifierHandoffCard | null>(null);
-  const [handoffSaved, setHandoffSaved] = useState(false);
 
-  const listEndRef = useRef<HTMLDivElement | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (isOpen) {
-      listEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    }
+    if (!isOpen) return;
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    const frameId = requestAnimationFrame(() => {
+      container.scrollTop = container.scrollHeight;
+    });
+    return () => cancelAnimationFrame(frameId);
   }, [messages, handoff, isOpen]);
 
   function buildWhatsAppHandoffUrl(card: QualifierHandoffCard): string {
@@ -60,54 +61,6 @@ export function LashQualifierDrawer({
     return `https://wa.me/${whatsappBusinessNumber}?text=${encodeURIComponent(
       text
     )}`;
-  }
-
-  async function persistHandoff(card: QualifierHandoffCard) {
-    try {
-      const lower = card.experiencia_previa.toLowerCase();
-      const nivel =
-        lower.includes("perfeccion") ||
-        lower.includes("volumen") ||
-        lower.includes("retenci") ||
-        lower.includes("ya aplico")
-          ? "perfeccionamiento"
-          : lower.includes("cero") || lower.includes("sin experiencia")
-            ? "desde_cero"
-            : "informacion_general";
-
-      const lowerDisp = card.disponibilidad.toLowerCase();
-      const disponibilidad =
-        lowerDisp.includes("fin de semana") ||
-        lowerDisp.includes("sabad") ||
-        lowerDisp.includes("sábad") ||
-        lowerDisp.includes("doming")
-          ? "fin_de_semana"
-          : lowerDisp.includes("entre semana") ||
-              lowerDisp.includes("lunes") ||
-              lowerDisp.includes("martes") ||
-              lowerDisp.includes("miercoles") ||
-              lowerDisp.includes("miércoles") ||
-              lowerDisp.includes("jueves") ||
-              lowerDisp.includes("viernes")
-            ? "entre_semana"
-            : "proximas_fechas";
-
-      await fetch(leadsEndpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          nombre: card.nombre,
-          whatsapp: "0000000000",
-          nivel,
-          disponibilidad,
-          origen: "asesora_virtual_academia",
-          notas_handoff: card,
-        }),
-      });
-      setHandoffSaved(true);
-    } catch {
-      setHandoffSaved(false);
-    }
   }
 
   async function handleSend(e: FormEvent) {
@@ -146,7 +99,6 @@ export function LashQualifierDrawer({
 
       if (data.handoff) {
         setHandoff(data.handoff);
-        await persistHandoff(data.handoff);
       }
     } catch {
       setMessages((prev) => [
@@ -191,7 +143,10 @@ export function LashQualifierDrawer({
         </button>
       </div>
 
-      <div className="max-h-72 space-y-3 overflow-y-auto px-4 py-3 text-xs leading-relaxed">
+      <div
+        ref={scrollContainerRef}
+        className="max-h-72 space-y-3 overflow-y-auto px-4 py-3 text-xs leading-relaxed"
+      >
         {messages.map((msg, idx) => (
           <div
             key={idx}
@@ -248,15 +203,11 @@ export function LashQualifierDrawer({
               Continuar con asesora en WhatsApp →
             </a>
 
-            {handoffSaved && (
-              <p className="mt-1.5 text-center text-[10px] text-stone-500">
-                Ficha registrada para tu seguimiento
-              </p>
-            )}
+            <p className="mt-1.5 text-center text-[10px] text-stone-500">
+              Ficha lista: pulsa el botón para enviarla por WhatsApp
+            </p>
           </div>
         )}
-
-        <div ref={listEndRef} />
       </div>
 
       <div className="border-t border-stone-100 p-3">

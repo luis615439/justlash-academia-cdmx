@@ -5,6 +5,9 @@ Antes de modificar componentes, estilos o rutas API en este proyecto, lee y apli
 2. `/Volumes/IA_LAB_DAT/skills/skill-nextjs-rigor.md` — Cero llamadas no deterministas en Server Components estáticos, validación API estricta y `npm run build` obligatorio antes de cerrar.
 3. `/Volumes/IA_LAB_DAT/skills/skill-ai-guardrails.md` — Temperatura baja (`0.2`), cero invención de precios/fechas y captura máxima de 3 datos antes de transferir a WhatsApp.
 
+## Skills del Proyecto
+- `skills/mystery-shopper-qa/SKILL.md` — Auditoría QA en navegador como alumna real (inputs sucios, móvil, verificación de `/api/leads`, `/api/qualifier` y URL `wa.me` sin enviar mensajes reales).
+
 ## Reglas de Entorno
 - Nunca commitear `.env.local` ni llaves privadas.
 - Al iniciar en desarrollo local, usar un puerto libre (`npx next dev -p 3002`) para no colisionar con `segundo-cerebro-webdesign` (`3000`).

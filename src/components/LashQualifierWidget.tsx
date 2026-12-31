@@ -11,13 +11,11 @@ const LashQualifierDrawer = dynamic(
 
 interface LashQualifierWidgetProps {
   whatsappBusinessNumber?: string;
-  leadsEndpoint?: string;
   qualifierEndpoint?: string;
 }
 
 export function LashQualifierWidget({
   whatsappBusinessNumber = "5215645993819",
-  leadsEndpoint = "/api/leads",
   qualifierEndpoint = "/api/qualifier",
 }: LashQualifierWidgetProps) {
   const [hasOpenedOnce, setHasOpenedOnce] = useState(false);
@@ -31,18 +29,19 @@ export function LashQualifierWidget({
   return (
     <>
       {!isOpen && (
-        <div className="fixed bottom-4 right-4 z-40">
+        <div className="fixed bottom-3 right-3 z-40 sm:bottom-5 sm:right-5">
           <button
             type="button"
             onClick={handleOpen}
             aria-label="Abrir orientación académica virtual de Just Lash CDMX"
-            className="flex items-center gap-2.5 rounded-full border border-stone-200 bg-stone-950 px-4 py-3 text-xs font-semibold text-white shadow-lg transition-transform duration-150 hover:scale-[1.02] hover:bg-stone-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
+            className="flex items-center gap-2 rounded-full border border-stone-200 bg-stone-950 px-3.5 py-2.5 text-xs font-semibold text-white shadow-lg transition-transform duration-150 hover:scale-[1.02] hover:bg-stone-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700 sm:gap-2.5 sm:px-4 sm:py-3"
           >
             <span
               className="h-2 w-2 rounded-full bg-emerald-400"
               aria-hidden="true"
             />
-            <span>¿Dudas sobre niveles o temario?</span>
+            <span className="sm:hidden">¿Dudas?</span>
+            <span className="hidden sm:inline">¿Dudas sobre niveles o temario?</span>
           </button>
         </div>
       )}
@@ -52,7 +51,6 @@ export function LashQualifierWidget({
           isOpen={isOpen}
           onClose={() => setIsOpen(false)}
           whatsappBusinessNumber={whatsappBusinessNumber}
-          leadsEndpoint={leadsEndpoint}
           qualifierEndpoint={qualifierEndpoint}
         />
       )}

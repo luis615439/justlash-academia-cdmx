@@ -79,7 +79,7 @@ export async function POST(request: Request) {
       `Me gustaría recibir el temario PDF, el desglose del kit profesional y las próximas fechas disponibles.`,
       `Nivel de interés: ${nivelLabel}.`,
       `Preferencia de horario: ${disponibilidadLabel}.`,
-      whatsapp !== "0000000000" ? `Mi WhatsApp: ${whatsapp}.` : "",
+      `Mi WhatsApp: ${whatsapp}.`,
     ]
       .filter(Boolean)
       .join(" ");
